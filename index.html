@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TripWise | Smart Travel Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="#">✈ TripWise</a>
+  <form id="searchForm" class="search-wrap">
+    <input id="citySearch" type="search" minlength="2" placeholder="Search a city (e.g. Paris)" aria-label="Search destination" required>
+    <button id="searchBtn">Search</button>
+  </form>
+  <button id="themeBtn" class="secondary" type="button">☾ Theme</button>
+</header>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <p class="side-label">MENU</p>
+    <button class="nav-btn active" data-view="dashboard">⌂ Dashboard</button>
+    <button class="nav-btn" data-view="itinerary">▤ Itinerary</button>
+    <button class="nav-btn" data-view="saved">♡ Saved trips</button>
+    <button class="nav-btn" data-view="compare">⇄ Compare</button>
+  </aside>
+
+  <main class="main">
+    <div id="message" class="message hidden" role="status" aria-live="polite"></div>
+    <section id="searchResults" class="search-results hidden" aria-live="polite"></section>
+
+    <section id="dashboardView">
+      <div class="welcome-row">
+        <div><p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p><h1 id="destinationTitle">Explore somewhere new</h1><p id="destinationSub">Search for a city to see its weather and local time.</p></div>
+        <div class="button-row"><button id="favoriteBtn" class="secondary" type="button" disabled>☆ Favourite</button><button id="refreshBtn" class="secondary" type="button" disabled>↻ Refresh</button></div>
+      </div>
+      <div class="grid two">
+        <article class="card"><div class="card-heading"><h2>Current weather</h2><span id="weatherDate" class="muted"></span></div><div id="currentWeather" class="weather-content empty">Choose a destination to load weather.</div></article>
+        <article class="card"><h2>Destination details</h2><div id="destinationDetails" class="details-grid"><p class="muted">Your destination information will appear here.</p></div></article>
+      </div>
+      <article class="card"><div class="card-heading"><h2>7-day forecast</h2><span class="muted">Daily outlook</span></div><div id="forecast" class="forecast-list"><p class="muted">Search for a destination to see the forecast.</p></div></article>
+
+      <div class="grid two">
+        <article class="card">
+          <h2>Currency converter</h2><p class="muted">Convert your travel money using the latest available reference rate.</p>
+          <form id="currencyForm" class="form-grid">
+            <label>Amount<input id="amount" type="number" min="0.01" step="any" value="1000" required></label>
+            <label>From<select id="fromCurrency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option><option>JPY</option></select></label>
+            <label>To<select id="toCurrency"><option>EUR</option><option>INR</option><option>USD</option><option>GBP</option><option>JPY</option></select></label>
+            <button type="submit" id="convertBtn">Convert</button>
+          </form>
+          <div id="currencyResult" class="result-box" aria-live="polite">Your converted amount will appear here.</div>
+        </article>
+
+        <article class="card">
+          <h2>Trip budget</h2><p class="muted">Set a budget and track activity costs.</p>
+          <label>Total budget (₹)<input id="tripBudget" type="number" min="0" step="any" placeholder="Enter your budget"></label>
+          <div class="budget-numbers"><div><span class="muted">Spent</span><strong id="spentAmount">₹0</strong></div><div><span class="muted">Remaining</span><strong id="remainingAmount">₹0</strong></div></div>
+          <div class="progress"><div id="budgetProgress"></div></div>
+          <div id="budgetAnalytics" class="analytics"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-heading"><h2>Your itinerary</h2><button id="addActivityBtn" type="button">+ Add activity</button></div>
+        <div id="activityList"><p class="muted">No activities yet. Add your first activity.</p></div>
+      </article>
+    </section>
+
+    <section id="itineraryView" class="hidden">
+      <div class="welcome-row"><div><p class="eyebrow">PLAN YOUR DAYS</p><h1>Itinerary</h1><p class="muted">Add, edit and organise your travel activities.</p></div><button id="addActivityBtn2" type="button">+ Add activity</button></div>
+      <article class="card">
+        <div class="filters">
+          <label>Filter by date<input type="date" id="dateFilter"></label>
+          <label>Filter by category<select id="categoryFilter"><option value="">All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option><option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option></select></label>
+          <button id="clearFilters" class="secondary" type="button">Clear filters</button>
+          <button id="printBtn" class="secondary" type="button">Print itinerary</button>
+          <button id="exportBtn" class="secondary" type="button">Export trip JSON</button>
+        </div>
+        <div id="allActivities"></div>
+      </article>
+    </section>
+
+    <section id="savedView" class="hidden">
+      <div class="welcome-row"><div><p class="eyebrow">YOUR PLANS, IN ONE PLACE</p><h1>Saved trips</h1><p class="muted">Your trip details stay saved in this browser.</p></div><button id="saveTripBtn" type="button">Save current trip</button></div>
+      <article class="card"><div id="savedTrips"></div></article>
+    </section>
+
+    <section id="compareView" class="hidden">
+      <div class="welcome-row"><div><p class="eyebrow">MAKE A SMARTER CHOICE</p><h1>Compare destinations</h1><p class="muted">Compare weather, local time and location details for two cities.</p></div></div>
+      <article class="card">
+        <form id="compareForm" class="compare-form">
+          <label>First city<input id="compareCityA" placeholder="e.g. Paris" minlength="2" required></label>
+          <label>Second city<input id="compareCityB" placeholder="e.g. London" minlength="2" required></label>
+          <button id="compareBtn">Compare</button>
+        </form>
+        <div id="comparisonResults" class="compare-grid"><p class="muted">Enter two cities to compare them.</p></div>
+      </article>
+    </section>
+  </main>
+</div>
+
+<dialog id="activityDialog">
+  <form id="activityForm">
+    <div class="card-heading"><h2 id="dialogTitle">Add activity</h2><button type="button" id="closeDialog" class="icon-btn">✕</button></div>
+    <input type="hidden" id="activityId">
+    <label>Activity title<input id="activityTitle" required placeholder="e.g. Visit a museum"></label>
+    <div class="grid two"><label>Date<input type="date" id="activityDate" required></label><label>Category<select id="activityCategory"><option>Sightseeing</option><option>Food</option><option>Shopping</option><option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option></select></label></div>
+    <div class="grid two"><label>Start time<input type="time" id="startTime" required></label><label>End time<input type="time" id="endTime" required></label></div>
+    <label>Location<input id="activityLocation" required placeholder="Where will it happen?"></label>
+    <label>Estimated cost (₹)<input type="number" id="activityCost" min="0" step="any" value="0"></label>
+    <label>Notes<textarea id="activityNotes" rows="3" placeholder="Anything to remember?"></textarea></label>
+    <p id="formError" class="error" role="alert"></p>
+    <div class="dialog-actions"><button type="button" id="cancelDialog" class="secondary">Cancel</button><button type="submit">Save activity</button></div>
+  </form>
+</dialog>
+<script src="script.js"></script>
+</body>
+</html>
